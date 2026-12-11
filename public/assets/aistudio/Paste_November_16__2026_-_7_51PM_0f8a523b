@@ -1,0 +1,387 @@
+# Product & Content Assumptions  
+Nami is a Japanese-learning app created by a small team (initially a solo founder) with *no dedicated content creators*. We assume a mobile/web app delivering a structured course of Japanese to primarily English-speaking learners. The app must autonomously generate and manage all educational content (lessons, examples, quizzes, media, etc.) with AI assistance. We **cannot manually author thousands of items**; instead we will automate content creation using AI (Google AI Studio/Gemini) guided by strong curricula and QA pipelines.
+
+Key assumptions/unknowns (to be confirmed with users or research): target learners’ ages and goals (e.g. travel vs business vs academic); expected pacing; necessary app features (chatbot, audio recording, writing input, etc.). We **assume** a general adult learner audience (no specific age or school level), and that the app’s features include text/audio presentation, interactive exercises, and progress tracking. Because there is no content team, *every piece of learning material must be generated or validated by AI*. That means we build a *content-generation pipeline* that anyone (even one person) can run to populate the app’s database with lessons, examples, and quizzes.
+
+# Target Learner Segments & Outcomes  
+We define learner segments by proficiency levels (CEFR A1–C2 / JLPT N5–N1) and learning goals. For example: 
+- **Basic Travelers (A1–A2)** who need common phrases, simple conversations, reading simple signs.  
+- **Students (A2–B1)** aiming for comprehensive skills (reading, writing, everyday conversation, listening).  
+- **Exam Preppers (N5–N1)** focusing on passing JLPT or similar tests.  
+- **Business Learners (B1–B2)** needing polite/formal language and professional contexts.  
+- **Heritage Learners** (varied levels, interest in culture/pragmatics).  
+
+Each segment has measurable outcomes framed as “can-do” objectives (per CEFR/JF Standard). For example, by **A1 (JLPT N5)** a learner *can introduce themselves, ask simple questions, read/write all hiragana/katakana*, and recognise ~100 basic kanji. By **A2 (N4)** they *can handle everyday social tasks*, describe routine, give simple directions, and read short paragraphs. By **B1 (N3)** they *can participate in routine conversations on familiar topics, write simple texts, and understand clear speech about familiar matters*. By **B2 (N2)** they *can discuss a variety of subjects, explain viewpoints, and handle more complex reading/listening*. These align with the JF Standard’s CEFR-based can-dos (e.g. “I can have a short conversation if I am prepared”, “I can write in short, simple sentences…”). Each lesson or unit will explicitly state its *can-do outcome* (e.g. “I can introduce myself and ask for directions”), drawn from official can-do lists (CEFR/JF Standard).  
+
+　 *Figure: Example JF Standard “can-do” progression for spoken presentations (A1–C2)*. This illustrates how **CEFR-aligned objectives** scale from very simple to complex tasks. A beginner lesson might target “introduce yourself simply” (A1), whereas an advanced lesson targets “give a clear, well-structured talk on a complex topic” (C1–C2). Throughout Nami, every curriculum level will have clear mastery criteria (e.g. >80% quiz score on essential items) before unlocking the next unit. Success is measured by actual ability (“can do X”) rather than just completing activities, in line with communicative goals.
+
+# Curriculum Mapping (CEFR/JLPT & Content Areas)  
+We align Nami’s curriculum to **CEFR A1–C2** and JLPT N5–N1 standards. Recent official mapping shows JLPT scores correspond to CEFR levels (N5→A1, N4→A2, N3→B1 at higher scores, etc.). Importantly, the JLPT covers reading/listening (“receptive”) skills only, so our curriculum must explicitly include **speaking and writing** practice beyond what JLPT tests. We will use *CEFR companion descriptors* (CEFR Companion Volume, Japan Foundation’s JF Standard) to define expectations per level.
+
+Curriculum topics cover all language components: **Scripts (kana/kanji)**, **Vocabulary**, **Grammar**, **Skills** (reading/listening/speaking/writing), plus **Pragmatics & Culture**. For example:
+- **Scripts**: At A0–A1, teach all hiragana & katakana (each 46 characters). Only introduce a few basic kanji (~100) at A1–A2. Build gradually to 300+ kanji by B1 and 1000+ by B2. (Japan’s common-use list has 2,136 kanji; a traveler needs only ~15 of those, but a serious learner will grow vocabulary).
+- **Vocabulary**: A1 ~ 800–1000 words (greetings, numbers, daily objects, family, simple verbs). A2 adds another ~1500 (beyond 1500 total) with more verbs/adjectives, topics like shopping, travel, emotions. B1 goes to ~3000 total (work, health, deeper descriptions). We will use frequency lists and JLPT vocab lists as guides, ensuring alignment with tasks.
+- **Grammar**: Sequence grammar by dependency and usefulness. For example:  
+  - A1 covers basic sentence order (SOV), particles (は, が, を), desu/masu form, question words, adjectives (い/な), present/negative tense.  
+  - A2 adds past tense, te-form basics (“~てください,” requests), simple counters, potential forms (“~ができます”), adjectives (extended uses), simple relative clauses.  
+  - B1 introduces complex structures: volitional and conditional forms, honorific/humble verbs (basic), “たら/ば/と” conditional, passive/casual speech, connectors (から, けど).  
+  - B2 moves to advanced grammar like keigo (polite speech), causative-passive, idiomatic expressions, nuanced particles (こそ/も, etc.), advanced conjunctions.
+We will map grammar points to proficiency, using JLPT syllabus and CEFR descriptions as reference. For example, JLPT public syllabus lists “100 grammar points for N5, 300 for N4–N3, 500+ for N2–N1”; we will cover those systematically.
+
+- **Reading & Listening**: Early units use short dialogues/pictures (e.g. greetings, self-intro) with slow speech. Gradually increase length/complexity of texts (announcements, stories, articles) and spoken passages. By B2, include authentic podcasts, newspaper excerpts.
+- **Speaking & Writing**: Every lesson has speaking prompts (e.g. role-plays) and writing tasks (e.g. compose an email), scaling from set dialogues at A1 to open-ended discussion/writing at higher levels. We emphasize active production to meet CEFR’s productive goals (beyond JLPT’s receptive focus).
+- **Pragmatics/Culture**: Integrate cultural notes (e.g. bowing etiquette, gift-giving customs, seasonal festivals) and situational language (polite forms vs casual, honorifics, formality levels) appropriate to each level. These support the JF Standard’s “intercultural understanding” competence.
+- **Sequencing & Prerequisites**: Start with kana before any grammar, then basic verbs and adjectives, building simple sentences. Each topic builds on previous (e.g. verbs like “eat/see/go” before teaching their past/potential forms). Mastery criteria are set by level: e.g. before leaving A1, students must know all hiragana, be able to handle basic self-intros and present-tense sentences with 90% accuracy (through quizzes).
+
+This structured curriculum ensures *coverage and progression*. For example, by framing lessons around CEFR “I can…” statements, every lesson contributes to an overall scaffold. We will document a detailed scope-and-sequence (probably in JSON) tying each lesson to standards (JLPT grammar/vocab lists and CEFR can-dos). 
+
+# Lesson Architecture & Templates  
+Every **lesson** will have a consistent template, enabling reuse and AI generation. A typical lesson JSON might include: 
+- **Metadata**: `{ lesson_id, title, CEFR_level, JLPT_level, topics:[], can_do_statement:"I can …" }`.  
+- **Vocabulary List**: array of `{ word, reading (hiragana/katakana), translation, part_of_speech, example_sentence, sentence_translation }`. Each vocab item can include audio links (TTS or recorded).  
+- **Grammar Points**: array of `{ pattern (in Japanese), explanation (in English), example_sentence, sentence_translation }`.  
+- **Dialogue/Reading Passage**: e.g. `{ title, text (in Japanese), furigana (optional), romaji (optional), English_translation, audio_url }`.  
+- **Practice/Exercises**: array of exercises (see next section).  
+- **Cultural Note** (optional): brief paragraph on culture or usage, with an example image or audio if relevant.
+
+*Reusable content templates* are crucial. We will predefine JSON schemas for: VocabularyEntry, GrammarEntry, Dialogue, ExerciseItem, etc. For example, a **VocabularyEntry** schema:  
+```jsonc
+{
+  "type": "object",
+  "properties": {
+    "word":      {"type": "string", "description": "Japanese word or kanji"},
+    "reading":   {"type": "string", "description": "kana reading"},
+    "translation":{"type":"string", "description": "meaning in English"},
+    "part_of_speech":{"type":"string"},
+    "example_sentence":{"type":"string"},
+    "sentence_translation":{"type":"string"},
+    "level":{"type":"string","description":"CEFR level"}
+  },
+  "required": ["word","reading","translation"]
+}
+```  
+During AI generation, we use these schemas (and the Gemini API structured-output feature) to get consistent JSON. For *lesson templates*, we might have something like:  
+```jsonc
+{
+  "lesson_id": "...",
+  "title": "...",
+  "level": "...", 
+  "can_do": "...",
+  "vocabulary": [ /* array of VocabularyEntry */ ],
+  "grammar":   [ /* array of GrammarEntry */ ],
+  "dialogues": [ /* array of Dialogue objects */ ],
+  "exercises": [ /* array of ExerciseItem */ ]
+}
+```  
+(Example Dialogue schema might include fields like `speaker`, `line_jp`, `line_en`, `audio_url`.)  
+
+Using JSON schemas in prompts ensures the AI output is parseable and ready to load into the app. We will include these schema definitions in the prompt (or system instructions) so Gemini outputs exactly the fields we expect. In summary, lessons are built from modular pieces (vocab cards, grammar cards, dialogues, exercises), all defined by schemas for AI to fill in. This makes content *reusable* (e.g. the same vocabulary word can be tagged and reused in multiple lessons if appropriate) and easy to store in a database.
+
+# Exercise/Quiz Taxonomy & Design  
+Each lesson includes a variety of **exercises** to reinforce learning. We define a comprehensive taxonomy of exercise types: 
+- **Multiple-Choice (MCQ)**: e.g. “Select the correct translation”, “Choose the right particle to complete the sentence”. Distractors are designed to be *plausible errors* (common learner mistakes, synonyms, or similar-looking kanji) to test true understanding.  
+- **Fill-in-the-Blank/Cloze**: e.g. a sentence with a missing word (expected to use a target vocab or grammar form).  
+- **Sentence Ordering**: Rearrange scrambled words to form a correct sentence.  
+- **Matching**: Match words to definitions or synonyms.  
+- **Listening Comprehension**: Play an audio sentence/dialogue, then answer questions about its content (MCQ or short answer).  
+- **Translation**: e.g. “Translate this Japanese sentence into English”, or vice versa (done in writing or recognition form).  
+- **Speaking Prompts**: (For app with audio) prompt learners to speak a phrase; use speech recognition or require manual grading.  
+- **Writing Prompt**: e.g. “Write 2-3 sentences about your day in Japanese.” (These can be peer or teacher reviewed; initially we focus on auto-gradable tasks.)
+
+Each **ExerciseItem** in JSON will include fields like: `type`, `question` (in JP or EN as needed), `options` (for MCQ), `answer_key`, `explanation`. For example:  
+```jsonc
+{
+  "id": "ex01",
+  "type": "mcq",
+  "prompt": "私の名前は田中___。",
+  "options": ["で", "が", "と", "わ"],
+  "answer": "です",
+  "explanation": "\"です\" is the polite copula used after names.",
+  "difficulty": "A1"
+}
+```  
+We will calibrate difficulty by referencing JLPT benchmarks or by pilot testing (initial AI estimates vs actual user performance). 
+
+All exercises include answer feedback and explanations to support learning. Spaced-repetition principles are applied: items answered incorrectly will reappear sooner. (Spaced repetition is evidence-based and improves retention.) For example, vocabulary and grammar items can be tagged with review intervals. We will likely integrate or implement a simple SRS algorithm so that core items (e.g. new kanji/vocab) are revisited at increasing intervals. Each quiz item will record a score history to adapt future review scheduling.
+
+In sum, our **quiz generation** prompts will ask Gemini to output exercise JSON arrays. We’ll specify the type and number of exercises per lesson (e.g. 5 MCQs, 3 fill-in-the-blanks, 2 listening Qs) and let the AI generate content fitting the lesson’s vocabulary/grammar.  
+
+# Japanese Linguistic Quality Standards  
+All content must use **natural, correct Japanese** appropriate for learners. We define strict quality rules:  
+- **Orthography & Script**: Use kanji correctly; attach furigana readings on kanji up to a certain level (e.g. show readings for all new/advanced kanji in A1–B1 content). Katakana for loanwords. Romaji (Latin script) should be minimized (maybe used in early materials for absolute beginners, then phased out) since real proficiency requires kana literacy. Indeed, Japanese has 46 basic hiragana and 46 katakana; learners must master these without over-relying on romaji. We will tag each vocabulary word with kanji+kana and produce furigana as needed.
+- **Reading/Writing**: Vocabulary and example sentences must follow Japanese orthographic conventions (no incorrect kana usage, proper spacing/punctuation). Furigana (ruby text) will be used in UI for readability if possible. 
+- **Register & Politeness**: We must clearly label/formal vs informal language. For example, lessons will explicitly note when to use 「です/ます」 form vs casual. Honorifics (敬語) and humble forms will be introduced gradually, with clear contexts. Each dialogue or example will use appropriate politeness level for the situation (e.g. greetings in 「～です」 form for strangers, casual among friends). Register notes (e.g. “Use this phrase in formal situations”) will accompany dialogs.
+- **Translations**: English translations must be accurate but *not word-for-word*. They should convey meaning idiomatically. We’ll encourage the AI to produce natural English. Whenever the AI generates Japanese, we’ll always check it (via prompts or human review) for mistranslations.
+- **Cultural Context**: Integrate brief notes so learners understand when/why certain phrases are used. E.g., explaining bowing with 「お辞儀」, or why 「いただきます」 is said before eating. This aligns with the JF Standard’s emphasis on intercultural competence. We will vet cultural content for sensitivity and accuracy.
+- **Common Learner Errors**: We will proactively avoid pitfalls. For instance, we’ll double-check that particles (は vs が), counters, transitive/intransitive verb pairs, and adjective conjugations are used correctly. We will also test generated sentences with grammar-check tools or additional AI review prompts (see next section) to catch errors.  
+- **Difficulty Calibration**: We must ensure content matches level. AI outputs will be reviewed for use of vocabulary/grammar within the target level’s expected range. If a sentence is too complex or uses a kanji beyond level, it will be flagged. We can use existing JLPT lists as a filter (e.g. an AI prompt that verifies a sentence’s JLPT level).  
+
+Overall, all Japanese output (and its English translation) must be validated. We will set up an AI “Japanese reviewer” prompt to proofread AI-generated text (see below). Native/qualified speakers (at least part-time consult) should spot-check content periodically to calibrate and correct the AI.
+
+# AI-Assisted Content Workflow  
+
+We will build an AI content pipeline in Google AI Studio (Gemini), using a combination of **system instructions, structured output prompts, and schema validation**. The steps: 
+
+1. **Curriculum Design**: Prompt the model to generate a high-level curriculum outline (levels, topics, objectives).  
+2. **Lesson Generation**: For each lesson objective, prompt the model to create lesson content (dialogues, examples, vocab list, etc.) in JSON.  
+3. **Quiz Generation**: Given a lesson’s content, prompt the model to generate quizzes/exercises (in structured JSON).  
+4. **Japanese Review/QC**: Use prompts to have the model check and correct Japanese text (optional human review here).  
+5. **Schema Conversion**: Format and integrate generated content into our app’s database schema (the final step before saving).
+
+Throughout, we leverage **structured JSON output**. Google’s Gemini models support JSON Schema to enforce output structure. We will define JSON schemas for lessons, vocab entries, exercises, etc., and provide them in prompts (or via Gemini’s schema feature) so the AI output matches our database model exactly. 
+
+We will write **system instructions** that set the tone and rules (e.g. “You are a Japanese curriculum expert. Output JSON with fields X, Y, Z.”). Then separate **user prompts** for each generation task. For example:
+
+- **Curriculum Design Prompt (System + User)**:  
+  - *System*: “You are ChatGPT, a curriculum designer for Japanese language learning. Produce a JSON plan of lessons from A1 to B2 levels, each with topics, objectives (‘can-do’ statements), and key vocab/grammar.”  
+  - *User*: “Outline a structured Japanese course covering CEFR A1–B2. Include lesson titles, level labels, and goals.”  
+
+- **Lesson Generation Prompt**:  
+  - *System*: “You are a Japanese language teacher. Given a lesson topic and objectives, generate a lesson JSON with dialogue, vocab, and grammar sections.”  
+  - *User*: “Create Lesson 1 for A1: topic ‘Self-introduction’. Output a JSON with fields: `dialogue`, `vocabulary`, `grammar`, `exercises`.”  
+
+- **Quiz Generation Prompt**:  
+  - *System*: “You are an instructional designer. For the given lesson JSON, generate a JSON array of 5 exercise items (mix of MCQ and fill-in). Use only concepts from the lesson.”  
+  - *User*: “Generate exercises for Lesson 1 (Self-intro) using the above vocab/grammar. Provide answer keys and explanations.”  
+
+- **Japanese Review Prompt**:  
+  - *System*: “You are a native Japanese teacher. Check the following Japanese text for errors. If any, correct them and explain mistakes.”  
+  - *User*: “Review this sentence: ‘私は明日東京に行きましょう。’.”  
+
+- **Content-to-Database Prompt**:  
+  - *System*: “You are a data formatter. Convert the lesson content into our app’s database schema JSON. Ensure all required fields are present.”  
+  - *User*: “Convert the following raw lesson notes into schema-based JSON…”  
+
+By separating **system instructions** from **user prompts**, we can lock in style and rules (system) and vary the actual requests (user). For example, system prompts will insist on UK English for instructions, clarity, and output only JSON with no extra commentary. The *system instructions* set global rules (e.g. “output valid JSON only, no extraneous text”) that apply to each prompt.
+
+We will put the exact system/user text (with JSON schemas inline if helpful) into Google AI Studio prompts as needed. These prompts will be “copy-paste-ready” into the system.
+
+Example (Curriculum design) system instruction might be:  
+```
+System: You are an expert in Japanese language curriculum development. Respond in JSON format according to this schema: { levels: [ { level: string, can_do: string, topics: [string], vocab_examples: [string], grammar_points: [string] } ] }. Use formal, clear English.
+```
+And a matching user prompt:  
+```
+User: Generate a curriculum outline for levels A1 through B2. For each level, list 3-5 topics (e.g. greetings, food, travel), one representative "can-do" statement, and a few example words/grammar.
+```
+We would similarly craft system/user pairs for each task, including JSON schemas. The Gemini docs explicitly recommend using structured-output with JSON schema for complex tasks, so we will do that.
+
+**Validation & QA**: After each generation, we run JSON schema validation (Gemini can enforce it, or we can validate in code). If generation fails (missing fields or bad format), the prompt can be re-run or the schema simplified. The Google docs warn to keep schemas flat (move complex constraints to system instructions). We’ll use concise property names and rely on system instructions for logic as needed.
+
+We will also set up *automated QA checks*: for example, a separate prompt that checks “Does this JSON follow our schema?” or “Is this Japanese sentence grammatical?”. Some can be automated in code (schema validator, linguistic API). But final QA should include a human (maybe a part-time reviewer) to catch subtle issues. This hybrid approach (AI draft + human review) balances cost and quality.
+
+# Content Data Model & Metadata  
+All content will be stored in a structured database with clear relationships:  
+- **Lessons** (entities with ID, level, title, objectives) link to **Sections/Activities** and **Exercises**.  
+- **Vocabulary entries**, **grammar points**, **dialogues**, **exercises** each get unique IDs and can be related to multiple lessons (e.g. the same word might appear in multiple chapters, but tagged in each context).  
+- **Metadata tags** include: CEFR level (A1, A2…), JLPT level (N5…N1), part-of-speech, topic (e.g. “travel”, “food”), and skills targeted (reading/listening/speaking/writing). This enables search, filtering, and personalization.  
+- **Relationships**: e.g., a lesson “Going Shopping” might have a foreign key link to grammar point “～たい form” and vocab “買う (to buy)”.  
+- **Localization**: Content is primarily Japanese–English, but we plan for possible future support of other L1s. Thus every text field should have a `language` tag.  
+- **Media**: Audio files (mp3 or TTS) for all vocabulary and dialogues. We may use on-demand text-to-speech (with a Japanese voice) for flexibility, or pre-generate and store. Images (for cultural notes or illustrated vocab) must be either royalty-free (e.g. from unsplash.com) or AI-generated with care. Every image and audio asset needs a license tag; we’ll avoid copyrighted media. We should embed alt-text for images for accessibility.
+
+We will document the JSON schema and database schema clearly (example schemas as above). The Gemini structured-output feature and Google’s SDK examples show how to define Pydantic or JSON schemas. We’ll likely maintain these schemas in code (Python/Pydantic or JSON files) and use them in AI prompts as well.
+
+# Personalization, Adaptive Learning & Assessment  
+Nami must adapt to each learner. We will implement:  
+- **Placement test**: a short diagnostic quiz to gauge starting level. The app can adjust initial curriculum path accordingly.  
+- **Adaptive sequencing**: if a learner struggles with certain items (tracked by low quiz scores or repeated mistakes), the app will insert extra practice or review. For instance, if particle misuse is common, we might generate a mini-lesson on particles.  
+- **Spaced Repetition**: As noted, key facts (vocab, grammar forms) will be scheduled for review at intervals. This is backed by research. The app will track how well each item is known and prompt for review accordingly.  
+- **Mastery Criteria**: We might require, say, 85–90% correct on all exercises in a lesson before marking it complete, ensuring actual understanding before moving on (mastery learning principle).  
+- **Feedback/Analytics**: The app will record errors, time-on-task, and quiz results. Using this, we can present learners (and ourselves) with progress dashboards. Analytics can also fine-tune content difficulty (e.g. flagging items nearly everyone misses as too hard).  
+- **Learning Science**: We embed good practices: short sessions, varied exercise types, and interleaving (mixing old and new content in quizzes). The app will periodically assess all four skills: reading, listening (via quizzes), speaking (optionally via voice recorder and automated speech check), and writing (via short answer or free text checked by keyword matching or later by tutor).
+  
+We emphasize *learning outcomes* rather than “time spent.” For example, rather than counting how many quizzes completed, we measure if a learner can perform the target tasks (through final exercises or mini-tests). 
+
+# Accessibility, UX, Safety, Privacy & Governance  
+- **Accessibility**: UI must have readable fonts, high contrast, and support screen-readers. All audio content should have transcripts. Images must have descriptive alt-text. We avoid color-reliant cues.  
+- **UX**: Lessons should be short and interactive. Use clear navigation. Provide immediate feedback on answers. Include gamification (badges for levels) judiciously to motivate, but ensure assessments stay meaningful. We keep instructions and explanations in simple English. British spelling (e.g. “colour”, “organise”) will be used, per user’s locale.  
+- **Safety & Content**: Japanese content is low-risk, but all AI-generated text should be checked for any inappropriate suggestions. We will forbid the model from generating offensive content via system prompts (e.g. “Never include obscene language”). The app will sanitise any user input (if chat features exist).  
+- **Privacy**: We won’t collect personal data beyond a username and performance metrics. All data storage must comply with GDPR-like standards (if deployed globally). We will not send sensitive data (like user voice recordings) off-device without consent.  
+- **Copyright & Licensing**: For non-AI assets (images, audio), use only open-license (Creative Commons CC BY or CC0). Even AI-generated text should be carefully reviewed for any copyrighted material (though unlikely for original language examples). We will credit the open resources used in content (if any). The founder must ensure legal compliance (e.g. with COPPA if aiming at children, though our audience is assumed adults).
+
+# Solo-Founder Workflow & Roles  
+Given limited resources, we maximize automation. Roles/tasks:
+- **Automated (by AI)**: Drafting lesson texts, examples, quizzes, translations, and even creating schema entries. Content generation, initial QA (grammar/formatting checks via AI prompts).
+- **Manual (human)**: High-level curriculum validation, final quality assurance of a sample of lessons, app development (coding), audio recording (if custom voices are needed), community management. The founder will also input prompts and schemas into Google AI Studio, and do iterative testing of AI outputs. Possibly hire a native Japanese reviewer on a contract basis for final sign-off on content batches.
+- **Cost Considerations**: AI usage (Gemini) may have cost per token. We’ll batch tasks (generate many lessons in one go) to be efficient. Compared to hiring multiple authors, this is far cheaper. However, we must allocate time for review. As a solo, the founder might spend a few hours per week on content oversight rather than writing thousands of items.
+
+# Implementation Roadmap (Phased)  
+1. **Setup & Planning**: Define database schema and JSON schemas for all content types. Write initial system instructions and prompts.  
+2. **Curriculum Outline**: Use AI to generate a draft curriculum map (e.g. a list of 50 lessons from A1 to B2). Refine manually if needed.  
+3. **Pilot Level A1**: Prompt to generate 3–5 lessons for A1 (e.g. greetings, family, numbers). Review outputs, fix prompts/schemas as needed. Test-app implementation of these lessons.  
+4. **Feedback Loop**: Have a few learners/testers go through the pilot lessons. Collect feedback on clarity, difficulty, UX. Adjust content/QA.  
+5. **Scale Up**: Once confident, generate full A1 content, then A2, etc. Integrate each batch into the app.  
+6. **Adaptive Features**: Build the spaced-repetition engine, adaptive quiz scheduling.  
+7. **Launch MVP**: With at least A1–A2 content polished, release to a small audience. Monitor usage and errors.  
+8. **Iterate**: Expand levels (B1/B2), refine AI prompts, fix any systematic errors. Add any planned features (e.g. voice chat, writing practice).  
+
+**First priority tasks to build/feed into Google AI Studio**: 
+- Define and input the JSON schemas (content and exercise structures) so Gemini knows what to output. 
+- Write and save the *system instructions* for curriculum, lesson, quiz, QA tasks.
+- Develop the *lesson generation prompt* (this will be used most often). 
+- Develop the *quiz generation prompt*. 
+- (These components—schemas and prompts—are the “copies” the founder needs first in AI Studio.) 
+- Test these prompts with sample outputs, adjust as necessary. 
+- Only then focus on UI features or audio integration.
+
+# Example System & Generation Prompts (Ready-to-Use)
+
+**Curriculum Design**  
+```  
+System: You are a curriculum designer for Japanese language. Output must be JSON. Use this JSON schema: { "levels": [ { "level": "A1", "can_do": "", "topics": [""], "grammar_points":[ ""], "vocab":[ ""] } ] }.  
+The JSON array levels[] must list CEFR levels A1, A2, B1, B2. Each level object has a representative "can-do" statement and some example topics, grammar points, and example words.  
+Assistant:
+```  
+```  
+User: Generate a Japanese language curriculum outline for levels A1–B2 using the schema.  
+```  
+*Example expected output (partial):*  
+```json
+{
+  "levels": [
+    {
+      "level": "A1",
+      "can_do": "I can introduce myself and ask basic questions.",
+      "topics": ["Greetings", "Self-introduction", "Family", "Numbers"],
+      "grammar_points": ["Particles は, が, を; desu/masu form; i-adjectives"],
+      "vocab": ["こんにちは (hello)", "私 (I)", "学生 (student)"]
+    },
+    {
+      "level": "A2",
+      "can_do": "I can describe my daily activities and talk about likes/dislikes.",
+      "topics": ["Daily routine", "Hobbies", "Shopping", "Telling time"],
+      "grammar_points": ["Past tense of verbs; 〜たい form; い/な adjective past tense"],
+      "vocab": ["昨日 (yesterday)", "行く (to go)", "美味しい (delicious)"]
+    }
+    // B1, B2 similarly...
+  ]
+}
+```
+
+**Lesson Generation**  
+```  
+System: You are a Japanese language instructor. Given a lesson objective and level, output a JSON lesson. Use this schema: { 
+  "lesson_id": "string", "level": "A1", "title": "string", "can_do": "string",
+  "vocabulary": [/* vocab objects: {word,reading,translation,example_sentence,sentence_translation}*/],
+  "grammar": [/* grammar objects: {pattern,explanation,example_sentence,sentence_translation}*/],
+  "dialogue": [/* {speaker, text_jp, text_en, audio_url} */],
+  "exercises": [/* list of ExerciseItem objects (see quiz schema) */]
+}. Ensure Japanese text is correct.  
+```  
+```  
+User: Create a lesson (JSON) for level A1 titled "Introducing Myself". The can-do is "I can introduce myself and say where I am from."  
+```  
+*Example output (partial):*  
+```json
+{
+  "lesson_id": "A1_L01",
+  "level": "A1",
+  "title": "Introducing Myself",
+  "can_do": "I can introduce myself and say where I am from.",
+  "vocabulary": [
+    {"word": "私", "reading": "わたし", "translation": "I; me", "example_sentence": "私は学生です。", "sentence_translation": "I am a student."}
+    // ... more vocab
+  ],
+  "grammar": [
+    {"pattern": "です/ます", "explanation": "\"Desu\" and \"masu\" form for polite statements", "example_sentence": "私はアリスです。", "sentence_translation": "I am Alice."}
+    // ... more grammar
+  ],
+  "dialogue": [
+    {"speaker": "A", "text_jp": "はじめまして。私はボブです。", "text_en": "Nice to meet you. I am Bob.", "audio_url": "https://.../a1_l1_a.mp3"},
+    {"speaker": "B", "text_jp": "はじめまして。ボブさん、どこから来ましたか？", "text_en": "Nice to meet you. Bob, where are you from?", "audio_url": "https://.../a1_l1_b.mp3"}
+  ],
+  "exercises": []
+}
+```
+
+**Quiz/Exercise Generation**  
+```  
+System: You are an exercise generator. Input is a lesson JSON. Output a JSON array of exercises. Each exercise must match schema: { id, type, prompt, options, answer, explanation }. Types: "mcq", "fillblank".  
+```  
+```  
+User: Generate 3 exercises for the above lesson: one MCQ on greeting, one fill-in using a vocabulary word, and one MCQ on grammar.  
+```  
+*Example output:*  
+```json
+[
+  {
+    "id": "ex1",
+    "type": "mcq",
+    "prompt": "What does \"はじめまして\" mean?",
+    "options": ["Thank you", "Goodbye", "Nice to meet you", "Excuse me"],
+    "answer": "Nice to meet you",
+    "explanation": "\"はじめまして\" is a greeting used when meeting someone for the first time."
+  },
+  {
+    "id": "ex2",
+    "type": "fillblank",
+    "prompt": "私___学生です。",
+    "options": ["は", "が", "の", "を"],
+    "answer": "は",
+    "explanation": "「は」 marks the topic: \"I (as for me) am a student.\""
+  },
+  {
+    "id": "ex3",
+    "type": "mcq",
+    "prompt": "How do you say 'I am Bob' in Japanese?",
+    "options": ["私はボブです。", "ボブです。", "私はボブいます。", "ボブがいます。"],
+    "answer": "私はボブです。",
+    "explanation": "Use 私は [name] です to say 'I am [name].'"
+  }
+]
+```
+
+**Japanese Linguistic Review (AI QC)**  
+```  
+System: You are a native Japanese teacher. Review the Japanese in the following exercise prompt. Correct any mistakes and explain them.  
+```  
+```  
+User: {"prompt": "私わボブです。", "answer": "私はボブです。"}  
+```  
+*Example assistant response:*  
+```
+Correction: 「私**は**ボブです。」. Mistake: Particle was written incorrectly as わ instead of は. 
+```
+
+These prompts and schemas can be entered directly into Google AI Studio. The **schema definitions** (like the JSON structures above) ensure outputs are structured. Note we rely on Gemini’s structured output (JSON) to produce ready-to-load data. In practice, we might simplify or split schemas into multiple prompts to avoid complexity limits (Gemini may have token or state limits).
+
+# Evaluation and Quality Metrics  
+We will test content batches against a rubric. For example, each lesson/exercise is scored on: accuracy of Japanese (grammar/vocab), naturalness, relevance to objective, clarity of explanations, and difficulty appropriateness. A simple rubric (1–5 scale) might cover: 
+- **Linguistic Accuracy** (no grammatical errors, correct kanji)  
+- **Content Alignment** (matches the stated goal and level)  
+- **Clarity & Explanation** (are explanations understandable?)  
+- **Engagement** (is it varied and interesting?)  
+
+We will pilot-test with real learners to collect qualitative feedback. Automated checks will catch format errors (JSON schema validation, missing fields) and basic linguistic issues (an AI grammar check, or using something like LanguageTool for Japanese). Human review is the final arbiter for nuanced judgment.
+
+# Launch Checklist (Example)  
+- [ ] **Curriculum Outline Approved:** CEFR/JLPT mapping defined; lesson plans drafted.  
+- [ ] **Schema and Prompts Ready:** JSON schemas created; system and generation prompts entered in AI Studio.  
+- [ ] **A1 Content Generated & Reviewed:** At least 5 lessons (vocab, grammar, dialogues) for A1 complete and QA’d.  
+- [ ] **Quiz Items Generated:** Exercises for A1 lessons created and verified.  
+- [ ] **Media Assets:** Audio for dialogues recorded or TTS working; any images selected/licensed.  
+- [ ] **App UI:** Interfaces for presenting lessons and quizzes implemented.  
+- [ ] **Adaptive System:** SRS algorithm and progress tracking coded.  
+- [ ] **Accessibility Checks:** All alt-text, transcripts, and legibility checks passed.  
+- [ ] **Legal & Privacy:** Terms written; data storage audited.  
+- [ ] **Beta Test Conducted:** Small user group has used the app; feedback collected.  
+
+# Risks & Mitigations  
+- **LLM Hallucination (Wrong Content):** Risk: AI may generate incorrect Japanese or spurious facts. *Mitigation:* Always validate via additional prompts or human review. Start with small batches, fix prompts.  
+- **Quality Drift:** Over time, AI might repeat mistakes (e.g. always misusing a particle). *Mitigation:* Maintain a QA log of known errors; retrain prompts or add instructions to avoid them.  
+- **Data Privacy Breach:** Unlikely here, but always use secure storage and minimal data collection. *Mitigation:* Follow standard encryption and privacy policies.  
+- **Dependency on AI:** If Gemini API changes or is unavailable, content generation halts. *Mitigation:* Regularly save prompt outputs; design a fallback (e.g. manual content if needed).  
+- **Scope Creep:** Risk of trying to cover too much (e.g. all JLPT levels at once). *Mitigation:* Phase rollout (as in roadmap), keep MVP lean.  
+
+# Priorities for the Founder  
+1. **Define Schemas:** Write the JSON schema for lessons and exercises. This structure is the backbone of the pipeline.  
+2. **Craft System Prompts:** Develop the core system instruction texts (for lesson/quiz generation, etc.).  
+3. **Generate Curriculum Outline:** Using the prompts, get an initial curriculum draft. Review and fix.  
+4. **Build App Framework:** Ensure the app can display JSON-based lessons and handle quizzes.  
+5. **Produce Sample Lessons:** Generate and vet a few lessons (e.g. A1). Implement them in the app to test end-to-end.  
+6. **Set Up QA Procedures:** Create scripts or prompts for checking content. Possibly recruit a Japanese reviewer.  
+7. **Iterate:** Based on feedback, refine prompts, expand content.
+
+All recommendations above are grounded in official frameworks: we align levels to CEFR and JLPT, use the JF “can-do” approach, and follow learning science (spaced repetition). The Gemini guidelines inform our prompt/schema strategy. By building this end-to-end system with AI assistance and careful human oversight, a solo founder can feasibly create a robust Japanese course content pipeline. 
+
+**Sources:** CEFR/JF Standard official docs; JLPT–CEFR linkage (Japan Foundation); language learning science (spaced repetition); Google AI Studio/Gemini structured output docs; general Japanese script facts.

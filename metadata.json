@@ -1,0 +1,6 @@
+{
+  "name": "NAMI — Natural Language Acquisition Environment",
+  "description": "An evidence-informed, AI-powered language-acquisition web environment designed around comprehensible input, connected-speech listening, spontaneous conversation, and contextual noticing.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

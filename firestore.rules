@@ -1,0 +1,590 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.uid == userId;
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 128));
+    }
+
+    function isBoundedMapList(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || arr[0] is map);
+    }
+
+    function isBoundedNumber(val, minVal, maxVal) {
+      return (val is int || val is float) && val >= minVal && val <= maxVal;
+    }
+
+    // --- Validation Blueprints (Anti-Update-Gap) ---
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isBoundedString(data.displayName, 1, 80)
+        && isBoundedString(data.email, 3, 160)
+        && isBoundedString(data.photoURL, 0, 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLearnerProfile(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'hasCompletedOnboarding',
+          'familiarLanguage',
+          'targetLanguage',
+          'experienceStage',
+          'learningGoals',
+          'preferredSessionMinutes',
+          'interests',
+          'correctionPreference',
+          'inputComplexityScore',
+          'totalXp',
+          'dailyXp',
+          'dailyGoalXp',
+          'streakDays',
+          'lastActiveDate',
+          'hearts',
+          'maxHearts',
+          'completedUnitIds',
+          'unlockedUnitIds',
+          'masteredWordIds',
+          'activeUnitId',
+          'unitStepProgress',
+          'expressions',
+          'patterns',
+          'sessionLogs',
+          'listeningCompletedIds',
+          'unlockedBadgeIds',
+          'badgeUnlockedAt',
+          'sentenceDrillsCompleted',
+          'completedScenarioIds',
+          'conversationTurnsCompleted',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'hasCompletedOnboarding',
+          'familiarLanguage',
+          'targetLanguage',
+          'experienceStage',
+          'learningGoals',
+          'preferredSessionMinutes',
+          'interests',
+          'correctionPreference',
+          'inputComplexityScore',
+          'totalXp',
+          'dailyXp',
+          'dailyGoalXp',
+          'streakDays',
+          'lastActiveDate',
+          'hearts',
+          'maxHearts',
+          'completedUnitIds',
+          'unlockedUnitIds',
+          'masteredWordIds',
+          'activeUnitId',
+          'unitStepProgress',
+          'expressions',
+          'patterns',
+          'sessionLogs',
+          'listeningCompletedIds',
+          'unlockedBadgeIds',
+          'badgeUnlockedAt',
+          'sentenceDrillsCompleted',
+          'completedScenarioIds',
+          'conversationTurnsCompleted',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.hasCompletedOnboarding is bool
+        && data.familiarLanguage in ['en', 'es', 'fr', 'de', 'pt', 'ja']
+        && data.targetLanguage in ['ja', 'es', 'fr', 'de', 'it', 'pt', 'ko']
+        && data.experienceStage in [
+          'complete_beginner',
+          'some_familiarity',
+          'conversational_foundation',
+          'natural_refinement'
+        ]
+        && isBoundedStringList(data.learningGoals, 10)
+        && isBoundedNumber(data.preferredSessionMinutes, 1, 180)
+        && isBoundedStringList(data.interests, 15)
+        && data.correctionPreference in ['minimal', 'balanced', 'detailed']
+        && isBoundedNumber(data.inputComplexityScore, 1, 10)
+        && isBoundedNumber(data.totalXp, 0, 10000000)
+        && isBoundedNumber(data.dailyXp, 0, 100000)
+        && isBoundedNumber(data.dailyGoalXp, 10, 500)
+        && isBoundedNumber(data.streakDays, 0, 10000)
+        && isBoundedString(data.lastActiveDate, 0, 16)
+        && data.lastActiveDate.matches('^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$')
+        && isBoundedNumber(data.hearts, 0, 10)
+        && isBoundedNumber(data.maxHearts, 1, 10)
+        && isBoundedStringList(data.completedUnitIds, 100)
+        && isBoundedStringList(data.unlockedUnitIds, 100)
+        && isBoundedStringList(data.masteredWordIds, 500)
+        && isBoundedString(data.activeUnitId, 0, 64)
+        && data.unitStepProgress is map
+        && data.unitStepProgress.size() <= 100
+        && isBoundedMapList(data.expressions, 200)
+        && isBoundedMapList(data.patterns, 100)
+        && isBoundedMapList(data.sessionLogs, 60)
+        && isBoundedStringList(data.listeningCompletedIds, 200)
+        && isBoundedStringList(data.unlockedBadgeIds, 50)
+        && data.badgeUnlockedAt is map
+        && data.badgeUnlockedAt.size() <= 50
+        && isBoundedNumber(data.sentenceDrillsCompleted, 0, 100000)
+        && isBoundedStringList(data.completedScenarioIds, 100)
+        && isBoundedNumber(data.conversationTurnsCompleted, 0, 100000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSentenceKnowledge(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'adaptiveLevel',
+          'wordHistory',
+          'knownGrammarIds',
+          'familiarStructures',
+          'recentChallengeIds',
+          'recentActivityTypes',
+          'independentSentencesCompleted',
+          'sentenceConstructionsCompleted',
+          'contextualUnderstandingScore',
+          'retentionScore',
+          'totalAttempts',
+          'originalSentencesLog',
+          'updatedAtMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'adaptiveLevel',
+          'wordHistory',
+          'knownGrammarIds',
+          'familiarStructures',
+          'recentChallengeIds',
+          'recentActivityTypes',
+          'independentSentencesCompleted',
+          'sentenceConstructionsCompleted',
+          'contextualUnderstandingScore',
+          'retentionScore',
+          'totalAttempts',
+          'originalSentencesLog',
+          'updatedAtMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.adaptiveLevel in ['beginner', 'developing', 'advanced']
+        && data.wordHistory is map
+        && data.wordHistory.size() <= 250
+        && isBoundedStringList(data.knownGrammarIds, 100)
+        && isBoundedStringList(data.familiarStructures, 100)
+        && isBoundedStringList(data.recentChallengeIds, 40)
+        && isBoundedStringList(data.recentActivityTypes, 20)
+        && isBoundedNumber(data.independentSentencesCompleted, 0, 100000)
+        && isBoundedNumber(data.sentenceConstructionsCompleted, 0, 100000)
+        && isBoundedNumber(data.contextualUnderstandingScore, 0, 100)
+        && isBoundedNumber(data.retentionScore, 0, 100)
+        && isBoundedNumber(data.totalAttempts, 0, 500000)
+        && isBoundedMapList(data.originalSentencesLog, 30)
+        && isBoundedNumber(data.updatedAtMs, 0, 9999999999999)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLearnerIntelligence(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'version',
+          'languageCode',
+          'knowledgeMemory',
+          'skills',
+          'mistakePatterns',
+          'recentEvents',
+          'totalEventsRecorded',
+          'lastAdaptiveFocusId',
+          'lastAdaptiveFocusAt',
+          'updatedAtMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'version',
+          'languageCode',
+          'knowledgeMemory',
+          'skills',
+          'mistakePatterns',
+          'recentEvents',
+          'totalEventsRecorded',
+          'lastAdaptiveFocusId',
+          'lastAdaptiveFocusAt',
+          'updatedAtMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isBoundedNumber(data.version, 1, 100)
+        && data.languageCode in ['ja', 'es', 'fr', 'de', 'it', 'pt', 'ko']
+        && data.knowledgeMemory is map
+        && data.knowledgeMemory.size() <= 400
+        && data.skills is map
+        && data.skills.size() <= 12
+        && data.mistakePatterns is map
+        && data.mistakePatterns.size() <= 150
+        && isBoundedMapList(data.recentEvents, 120)
+        && isBoundedNumber(data.totalEventsRecorded, 0, 5000000)
+        && isBoundedString(data.lastAdaptiveFocusId, 0, 128)
+        && isBoundedNumber(data.lastAdaptiveFocusAt, 0, 9999999999999)
+        && isBoundedNumber(data.updatedAtMs, 0, 9999999999999)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLearnerGamification(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'version',
+          'totalXp',
+          'level',
+          'exerciseRepeatLog',
+          'xpTransactions',
+          'processedIdempotencyKeys',
+          'mastery',
+          'revisionItems',
+          'goals',
+          'streak',
+          'unlockedAchievementIds',
+          'achievementUnlockedAt',
+          'quests',
+          'wallet',
+          'leaderboardPrefs',
+          'subscription',
+          'aiUsage',
+          'activityCounts',
+          'updatedAtMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'version',
+          'totalXp',
+          'level',
+          'exerciseRepeatLog',
+          'xpTransactions',
+          'processedIdempotencyKeys',
+          'mastery',
+          'revisionItems',
+          'goals',
+          'streak',
+          'unlockedAchievementIds',
+          'achievementUnlockedAt',
+          'quests',
+          'wallet',
+          'leaderboardPrefs',
+          'subscription',
+          'aiUsage',
+          'activityCounts',
+          'updatedAtMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isBoundedNumber(data.version, 1, 100)
+        && isBoundedNumber(data.totalXp, 0, 10000000)
+        && isBoundedNumber(data.level, 1, 100)
+        && data.exerciseRepeatLog is map
+        && data.exerciseRepeatLog.size() <= 300
+        && isBoundedMapList(data.xpTransactions, 120)
+        && isBoundedStringList(data.processedIdempotencyKeys, 200)
+        && data.mastery is map
+        && data.revisionItems is map
+        && data.revisionItems.size() <= 300
+        && data.goals is map
+        && data.streak is map
+        && isBoundedStringList(data.unlockedAchievementIds, 100)
+        && data.achievementUnlockedAt is map
+        && data.achievementUnlockedAt.size() <= 100
+        && isBoundedMapList(data.quests, 30)
+        && data.wallet is map
+        && data.leaderboardPrefs is map
+        && data.subscription is map
+        && data.aiUsage is map
+        && data.activityCounts is map
+        && isBoundedNumber(data.updatedAtMs, 0, 9999999999999)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection 1: Private User Account (PII Isolated, Owner-Only) ---
+    match /users/{userId} {
+      allow list: if false;
+
+      allow get: if isVerifiedOwner(userId) && isValidId(userId);
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'email',
+            'photoURL',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      // --- Collection 2: Private Learner Documents (Master Gate to /users/{userId}) ---
+      match /learning/{profileId} {
+        allow list: if false;
+
+        allow get: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(profileId)
+          && (
+            profileId == 'profile'
+            || profileId == 'sentence_knowledge'
+            || profileId == 'intelligence'
+            || profileId == 'gamification'
+          )
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(profileId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId))
+          && (
+            (profileId == 'profile' && isValidLearnerProfile(incoming(), userId))
+            ||
+            (profileId == 'sentence_knowledge' && isValidSentenceKnowledge(incoming(), userId))
+            ||
+            (profileId == 'intelligence' && isValidLearnerIntelligence(incoming(), userId))
+            ||
+            (profileId == 'gamification' && isValidLearnerGamification(incoming(), userId))
+          );
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(profileId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (
+            (
+              profileId == 'profile'
+              && isValidLearnerProfile(incoming(), userId)
+              && (
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'hasCompletedOnboarding',
+                  'familiarLanguage',
+                  'targetLanguage',
+                  'experienceStage',
+                  'learningGoals',
+                  'preferredSessionMinutes',
+                  'interests',
+                  'correctionPreference',
+                  'inputComplexityScore',
+                  'dailyGoalXp',
+                  'unlockedUnitIds',
+                  'activeUnitId',
+                  'expressions',
+                  'patterns',
+                  'updatedAt'
+                ])
+                ||
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'hasCompletedOnboarding',
+                  'familiarLanguage',
+                  'targetLanguage',
+                  'experienceStage',
+                  'learningGoals',
+                  'preferredSessionMinutes',
+                  'interests',
+                  'correctionPreference',
+                  'inputComplexityScore',
+                  'totalXp',
+                  'dailyXp',
+                  'dailyGoalXp',
+                  'streakDays',
+                  'lastActiveDate',
+                  'hearts',
+                  'maxHearts',
+                  'completedUnitIds',
+                  'unlockedUnitIds',
+                  'masteredWordIds',
+                  'activeUnitId',
+                  'unitStepProgress',
+                  'expressions',
+                  'patterns',
+                  'sessionLogs',
+                  'listeningCompletedIds',
+                  'unlockedBadgeIds',
+                  'badgeUnlockedAt',
+                  'sentenceDrillsCompleted',
+                  'completedScenarioIds',
+                  'conversationTurnsCompleted',
+                  'updatedAt'
+                ])
+              )
+            )
+            ||
+            (
+              profileId == 'sentence_knowledge'
+              && isValidSentenceKnowledge(incoming(), userId)
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'adaptiveLevel',
+                'wordHistory',
+                'knownGrammarIds',
+                'familiarStructures',
+                'recentChallengeIds',
+                'recentActivityTypes',
+                'independentSentencesCompleted',
+                'sentenceConstructionsCompleted',
+                'contextualUnderstandingScore',
+                'retentionScore',
+                'totalAttempts',
+                'originalSentencesLog',
+                'updatedAtMs',
+                'updatedAt'
+              ])
+            )
+            ||
+            (
+              profileId == 'intelligence'
+              && isValidLearnerIntelligence(incoming(), userId)
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'version',
+                'languageCode',
+                'knowledgeMemory',
+                'skills',
+                'mistakePatterns',
+                'recentEvents',
+                'totalEventsRecorded',
+                'lastAdaptiveFocusId',
+                'lastAdaptiveFocusAt',
+                'updatedAtMs',
+                'updatedAt'
+              ])
+            )
+            ||
+            (
+              profileId == 'gamification'
+              && isValidLearnerGamification(incoming(), userId)
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'version',
+                'totalXp',
+                'level',
+                'exerciseRepeatLog',
+                'xpTransactions',
+                'processedIdempotencyKeys',
+                'mastery',
+                'revisionItems',
+                'goals',
+                'streak',
+                'unlockedAchievementIds',
+                'achievementUnlockedAt',
+                'quests',
+                'wallet',
+                'leaderboardPrefs',
+                'subscription',
+                'aiUsage',
+                'activityCounts',
+                'updatedAtMs',
+                'updatedAt'
+              ])
+            )
+          );
+
+        allow delete: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(profileId)
+          && (
+            profileId == 'profile'
+            || profileId == 'sentence_knowledge'
+            || profileId == 'intelligence'
+            || profileId == 'gamification'
+          )
+          && exists(/databases/$(database)/documents/users/$(userId));
+      }
+    }
+  }
+}

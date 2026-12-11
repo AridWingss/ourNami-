@@ -1,0 +1,553 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "User Account",
+      "description": "Private authenticated user identity record isolating PII per Firebase UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Immutable Firebase Auth UID matching the document ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Learner display name shown in the navigation bar and profile.",
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address.",
+          "maxLength": 160
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional profile avatar URL.",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when the account was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest account update."
+        }
+      },
+      "required": ["uid", "displayName", "email", "photoURL", "createdAt", "updatedAt"]
+    },
+    "LearnerProfileDoc": {
+      "title": "Learner Profile",
+      "description": "Private per-user learning progress, settings, vocabulary mastery, streaks, badges, and session history.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Immutable owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "hasCompletedOnboarding": {
+          "type": "boolean",
+          "description": "Whether the learner has finished first-run onboarding."
+        },
+        "familiarLanguage": {
+          "type": "string",
+          "enum": ["en", "es", "fr", "de", "pt", "ja"],
+          "maxLength": 8
+        },
+        "targetLanguage": {
+          "type": "string",
+          "enum": ["ja", "es", "fr", "de", "it", "pt", "ko"],
+          "maxLength": 8
+        },
+        "experienceStage": {
+          "type": "string",
+          "enum": [
+            "complete_beginner",
+            "some_familiarity",
+            "conversational_foundation",
+            "natural_refinement"
+          ],
+          "maxLength": 32
+        },
+        "learningGoals": {
+          "type": "array",
+          "description": "Selected learner goals (max 10)."
+        },
+        "preferredSessionMinutes": {
+          "type": "number",
+          "description": "Preferred session length in minutes (1-180)."
+        },
+        "interests": {
+          "type": "array",
+          "description": "Preferred conversation topics (max 15)."
+        },
+        "correctionPreference": {
+          "type": "string",
+          "enum": ["minimal", "balanced", "detailed"],
+          "maxLength": 16
+        },
+        "inputComplexityScore": {
+          "type": "number",
+          "description": "Adaptive input complexity score (1-10)."
+        },
+        "totalXp": {
+          "type": "number",
+          "description": "Cumulative XP earned by the learner."
+        },
+        "dailyXp": {
+          "type": "number",
+          "description": "XP earned on the current calendar day."
+        },
+        "dailyGoalXp": {
+          "type": "number",
+          "description": "Learner daily XP goal (10-500)."
+        },
+        "streakDays": {
+          "type": "number",
+          "description": "Current consecutive calendar-day learning streak."
+        },
+        "lastActiveDate": {
+          "type": "string",
+          "description": "Calendar date of last recorded learning activity (YYYY-MM-DD or empty).",
+          "maxLength": 16,
+          "pattern": "^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$"
+        },
+        "hearts": {
+          "type": "number",
+          "description": "Current hearts count (0-10)."
+        },
+        "maxHearts": {
+          "type": "number",
+          "description": "Maximum hearts count (1-10)."
+        },
+        "completedUnitIds": {
+          "type": "array",
+          "description": "IDs of completed curriculum units (max 100)."
+        },
+        "unlockedUnitIds": {
+          "type": "array",
+          "description": "IDs of unlocked curriculum units (max 100)."
+        },
+        "masteredWordIds": {
+          "type": "array",
+          "description": "IDs of mastered vocabulary words (max 500)."
+        },
+        "activeUnitId": {
+          "type": "string",
+          "description": "Currently active unit identifier.",
+          "maxLength": 64
+        },
+        "unitStepProgress": {
+          "type": "object",
+          "description": "Map of unitId to saved step index."
+        },
+        "expressions": {
+          "type": "array",
+          "description": "Tracked expressions list (max 200)."
+        },
+        "patterns": {
+          "type": "array",
+          "description": "Tracked grammar patterns list (max 100)."
+        },
+        "sessionLogs": {
+          "type": "array",
+          "description": "Recent learning session logs (max 60)."
+        },
+        "listeningCompletedIds": {
+          "type": "array",
+          "description": "Completed listening exercise IDs (max 200)."
+        },
+        "unlockedBadgeIds": {
+          "type": "array",
+          "description": "Earned milestone badge IDs (max 50)."
+        },
+        "badgeUnlockedAt": {
+          "type": "object",
+          "description": "Map of badge ID to ISO unlock timestamp."
+        },
+        "sentenceDrillsCompleted": {
+          "type": "number",
+          "description": "Total bidirectional sentence drills completed."
+        },
+        "completedScenarioIds": {
+          "type": "array",
+          "description": "Completed real-life scenario IDs (max 100)."
+        },
+        "conversationTurnsCompleted": {
+          "type": "number",
+          "description": "Total interactive scenario/conversation turns completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest learning state save."
+        }
+      },
+      "required": [
+        "userId",
+        "hasCompletedOnboarding",
+        "familiarLanguage",
+        "targetLanguage",
+        "experienceStage",
+        "learningGoals",
+        "preferredSessionMinutes",
+        "interests",
+        "correctionPreference",
+        "inputComplexityScore",
+        "totalXp",
+        "dailyXp",
+        "dailyGoalXp",
+        "streakDays",
+        "lastActiveDate",
+        "hearts",
+        "maxHearts",
+        "completedUnitIds",
+        "unlockedUnitIds",
+        "masteredWordIds",
+        "activeUnitId",
+        "unitStepProgress",
+        "expressions",
+        "patterns",
+        "sessionLogs",
+        "listeningCompletedIds",
+        "unlockedBadgeIds",
+        "badgeUnlockedAt",
+        "sentenceDrillsCompleted",
+        "completedScenarioIds",
+        "conversationTurnsCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SentenceKnowledgeDoc": {
+      "title": "Learner Sentence Knowledge Profile",
+      "description": "Private per-user contextual vocabulary discovery and adaptive sentence construction knowledge state, stored separately from generated challenge content.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Immutable owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "adaptiveLevel": {
+          "type": "string",
+          "enum": ["beginner", "developing", "advanced"],
+          "maxLength": 16
+        },
+        "wordHistory": {
+          "type": "object",
+          "description": "Map of discovered wordId to 5-stage acquisition & spaced revisiting record (max 250 entries)."
+        },
+        "knownGrammarIds": {
+          "type": "array",
+          "description": "List of familiar grammar pattern IDs (max 100)."
+        },
+        "familiarStructures": {
+          "type": "array",
+          "description": "List of familiar sentence structure templates (max 100)."
+        },
+        "recentChallengeIds": {
+          "type": "array",
+          "description": "Recently completed challenge IDs to prevent repetition (max 40)."
+        },
+        "recentActivityTypes": {
+          "type": "array",
+          "description": "Recent activity types to maintain dynamic variety (max 20)."
+        },
+        "independentSentencesCompleted": {
+          "type": "number",
+          "description": "Count of original learner-constructed sentences."
+        },
+        "sentenceConstructionsCompleted": {
+          "type": "number",
+          "description": "Count of guided sentence constructions completed."
+        },
+        "contextualUnderstandingScore": {
+          "type": "number",
+          "description": "Rolling contextual understanding score (0-100)."
+        },
+        "retentionScore": {
+          "type": "number",
+          "description": "Rolling spaced revisiting retention score (0-100)."
+        },
+        "totalAttempts": {
+          "type": "number",
+          "description": "Total contextual discovery and expression attempts."
+        },
+        "originalSentencesLog": {
+          "type": "array",
+          "description": "Recent learner-created Japanese sentences (max 30)."
+        },
+        "updatedAtMs": {
+          "type": "number",
+          "description": "Client epoch millisecond timestamp of latest knowledge update."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when knowledge profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest knowledge profile update."
+        }
+      },
+      "required": [
+        "userId",
+        "adaptiveLevel",
+        "wordHistory",
+        "knownGrammarIds",
+        "familiarStructures",
+        "recentChallengeIds",
+        "recentActivityTypes",
+        "independentSentencesCompleted",
+        "sentenceConstructionsCompleted",
+        "contextualUnderstandingScore",
+        "retentionScore",
+        "totalAttempts",
+        "originalSentencesLog",
+        "updatedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LearnerIntelligenceDoc": {
+      "title": "Shared Learner Intelligence Profile",
+      "description": "Single connected learner memory, 9-skill ability profile, mistake diagnosis tracker, FSRS retention state, and rolling learning events shared across all NAMI sections.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Immutable owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "version": {
+          "type": "number",
+          "description": "Schema version integer (1-100)."
+        },
+        "languageCode": {
+          "type": "string",
+          "enum": ["ja", "es", "fr", "de", "it", "pt", "ko"],
+          "maxLength": 8
+        },
+        "knowledgeMemory": {
+          "type": "object",
+          "description": "Map of itemId to 7-dimensional memory and FSRS retention state (max 400 items)."
+        },
+        "skills": {
+          "type": "object",
+          "description": "Map of the 9 separate language skill profiles (max 12 keys)."
+        },
+        "mistakePatterns": {
+          "type": "object",
+          "description": "Map of tracked mistake patterns across observed/hypothesis/supported_diagnosis stages (max 150 entries)."
+        },
+        "recentEvents": {
+          "type": "array",
+          "description": "Rolling bounded log of meaningful learning events (max 120)."
+        },
+        "totalEventsRecorded": {
+          "type": "number",
+          "description": "Total meaningful learning interactions recorded across all sections."
+        },
+        "lastAdaptiveFocusId": {
+          "type": "string",
+          "description": "Most recently launched adaptive attention focus ID for variety protection.",
+          "maxLength": 128
+        },
+        "lastAdaptiveFocusAt": {
+          "type": "number",
+          "description": "Epoch milliseconds when last adaptive focus was started."
+        },
+        "updatedAtMs": {
+          "type": "number",
+          "description": "Client epoch millisecond timestamp of latest intelligence update."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when intelligence profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest intelligence profile update."
+        }
+      },
+      "required": [
+        "userId",
+        "version",
+        "languageCode",
+        "knowledgeMemory",
+        "skills",
+        "mistakePatterns",
+        "recentEvents",
+        "totalEventsRecorded",
+        "lastAdaptiveFocusId",
+        "lastAdaptiveFocusAt",
+        "updatedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LearnerGamificationDoc": {
+      "title": "Learner Gamification, Mastery & Subscription State",
+      "description": "Private per-user XP ledger, 100-level progression, 8-skill mastery evidence, SRS revision schedule, adaptive goals, local-calendar streaks, 10-category achievements, quests, Nami Coins cosmetic wallet, subscription entitlements, and AI usage ledger.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Immutable owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "version": {
+          "type": "number",
+          "description": "Schema version integer (1-100)."
+        },
+        "totalXp": {
+          "type": "number",
+          "description": "Cumulative validated XP (0-10000000)."
+        },
+        "level": {
+          "type": "number",
+          "description": "Derived 1-100 activity progression level."
+        },
+        "exerciseRepeatLog": {
+          "type": "object",
+          "description": "Anti-farming per-exercise completion counters (max 300 entries)."
+        },
+        "xpTransactions": {
+          "type": "array",
+          "description": "Bounded idempotent XP transaction audit log (max 120)."
+        },
+        "processedIdempotencyKeys": {
+          "type": "array",
+          "description": "Bounded processed idempotency keys (max 200)."
+        },
+        "mastery": {
+          "type": "object",
+          "description": "Independent 8-skill mastery state and evidence log."
+        },
+        "revisionItems": {
+          "type": "object",
+          "description": "Spaced repetition per-item revision schedule (max 300)."
+        },
+        "goals": {
+          "type": "object",
+          "description": "Adaptive daily, weekly, and monthly goal state and 90-day history."
+        },
+        "streak": {
+          "type": "object",
+          "description": "Local-calendar timezone streak state, freezes, and milestones."
+        },
+        "unlockedAchievementIds": {
+          "type": "array",
+          "description": "Unlocked 10-category achievement IDs (max 100)."
+        },
+        "achievementUnlockedAt": {
+          "type": "object",
+          "description": "Map of achievement ID to ISO unlock timestamp."
+        },
+        "quests": {
+          "type": "array",
+          "description": "Active daily, weekly, and special quests (max 30)."
+        },
+        "wallet": {
+          "type": "object",
+          "description": "Nami Coins cosmetic wallet balance, owned cosmetics, and ledger."
+        },
+        "leaderboardPrefs": {
+          "type": "object",
+          "description": "Privacy-safe leaderboard opt-in and display preferences."
+        },
+        "subscription": {
+          "type": "object",
+          "description": "Subscription tier, lifecycle status, period bounds, and event log."
+        },
+        "aiUsage": {
+          "type": "object",
+          "description": "Daily and monthly AI text, voice, STT, and cost accounting ledger."
+        },
+        "activityCounts": {
+          "type": "object",
+          "description": "Per-activity completion counters across Nami sections."
+        },
+        "updatedAtMs": {
+          "type": "number",
+          "description": "Client epoch millisecond timestamp of latest update."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when document was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "userId",
+        "version",
+        "totalXp",
+        "level",
+        "exerciseRepeatLog",
+        "xpTransactions",
+        "processedIdempotencyKeys",
+        "mastery",
+        "revisionItems",
+        "goals",
+        "streak",
+        "unlockedAchievementIds",
+        "achievementUnlockedAt",
+        "quests",
+        "wallet",
+        "leaderboardPrefs",
+        "subscription",
+        "aiUsage",
+        "activityCounts",
+        "updatedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Owner-only account document holding private Firebase identity metadata."
+    },
+    "/users/{userId}/learning/{profileId}": {
+      "schema": { "$ref": "#/entities/LearnerProfileDoc" },
+      "description": "Owner-only learning state document (profileId = 'profile') storing progress, streaks, badges, and preferences."
+    },
+    "/users/{userId}/learning/sentence_knowledge": {
+      "schema": { "$ref": "#/entities/SentenceKnowledgeDoc" },
+      "description": "Owner-only adaptive Sentence Formation knowledge profile storing 5-stage vocabulary mastery, spaced revisiting history, and original sentences."
+    },
+    "/users/{userId}/learning/intelligence": {
+      "schema": { "$ref": "#/entities/LearnerIntelligenceDoc" },
+      "description": "Owner-only shared Adaptive Learning Intelligence document storing 7D knowledge memory, 9 language skills, mistake patterns, and recent learning events."
+    },
+    "/users/{userId}/learning/gamification": {
+      "schema": { "$ref": "#/entities/LearnerGamificationDoc" },
+      "description": "Owner-only Gamification, Progression, Mastery, Rewards, Subscription, and AI Usage ledger."
+    }
+  }
+}
