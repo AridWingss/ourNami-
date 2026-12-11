@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: ournami-blueprint
+    runtime: node
+    region: singapore
+    plan: free
+    branch: main
+    buildCommand: npm install && npm run build
+    startCommand: npx tsx server.ts
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NAMI_SIGNING_SECRET
+        generateValue: true
