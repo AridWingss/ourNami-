@@ -820,7 +820,7 @@ export const SentenceDrillsStudio: React.FC<SentenceDrillsStudioProps> = ({
     try {
       const response = await fetch('/api/nami/sentence-formation/generate', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(await getFirebaseAuthHeaders()) },
         body: JSON.stringify({
           knownWords: Array.from(snapshot.knownWords),
           knownGrammarIds: Array.from(snapshot.knownGrammarIds),
