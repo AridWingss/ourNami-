@@ -289,12 +289,6 @@ async function startServer() {
   const serverAiLedgers = new Map<string, AiUsageLedger>();
   const serverLeaderboardByWeek = new Map<string, Map<string, LeaderboardEntry>>();
 
-  function normalizeUserId(raw: unknown): string {
-    if (typeof raw !== 'string') return 'guest';
-    const cleaned = raw.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 128);
-    return cleaned || 'guest';
-  }
-
   function getOrCreateServerSubscription(userId: string): SubscriptionState {
     const existing = serverSubscriptions.get(userId);
     if (existing) return existing;
