@@ -310,7 +310,7 @@ export async function syncSubscriptionLifecycleWithServer(params: {
   try {
     const res = await fetch('/api/subscription/lifecycle', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(await getFirebaseAuthHeaders()) },
       body: JSON.stringify(params),
     });
     if (!res.ok) return null;
@@ -358,7 +358,7 @@ export async function syncLeaderboardWithServer(params: {
     const weekKey = getIsoWeekKey(params.todayDateKey);
     const res = await fetch('/api/leaderboard/sync', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(await getFirebaseAuthHeaders()) },
       body: JSON.stringify({ ...params, weekKey }),
     });
     if (!res.ok) return null;
