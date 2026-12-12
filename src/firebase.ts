@@ -105,3 +105,10 @@ export async function getCurrentIdToken(): Promise<string | null> {
     return null;
   }
 }
+
+
+/** Returns a short-lived Firebase ID token header for authenticated API requests. */
+export async function getFirebaseAuthHeaders(): Promise<Record<string, string>> {
+  const token = await getCurrentIdToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
