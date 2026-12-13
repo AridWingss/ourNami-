@@ -1,3 +1,4 @@
+import { getFirebaseAuthHeaders } from '../firebase';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Mic,
@@ -118,7 +119,7 @@ export const NamiVoiceListenDock: React.FC<NamiVoiceListenDockProps> = ({
               const timer = window.setTimeout(() => controller.abort(), 1200);
               const res = await fetch('/api/nami/transcribe', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', ...(await getFirebaseAuthHeaders()) },
                 body: JSON.stringify({
                   base64Audio: captured.base64Audio,
                   mimeType: captured.mimeType,

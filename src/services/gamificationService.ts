@@ -5,7 +5,7 @@ import {
   setDoc,
   updateDoc,
 } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../firebase';
+import { db, getFirebaseAuthHeaders, handleFirestoreError, OperationType } from '../firebase';
 import {
   AiUsageLedger,
   LeaderboardEntry,
@@ -284,7 +284,7 @@ export async function validateXpWithServer(params: {
   try {
     const res = await fetch('/api/gamification/xp', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(await getFirebaseAuthHeaders()) },
       body: JSON.stringify(params),
     });
     if (!res.ok) return null;
@@ -310,7 +310,7 @@ export async function syncSubscriptionLifecycleWithServer(params: {
   try {
     const res = await fetch('/api/subscription/lifecycle', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(await getFirebaseAuthHeaders()) },
       body: JSON.stringify(params),
     });
     if (!res.ok) return null;
@@ -329,7 +329,8 @@ export async function fetchServerAiUsageStatus(
 } | null> {
   try {
     const res = await fetch(
-      `/api/ai-usage/status?userId=${encodeURIComponent(userId)}&dayKey=${encodeURIComponent(dayKey)}`
+      `/api/ai-usage/status?userId=${encodeURIComponent(userId)}&dayKey=${encodeURIComponent(dayKey)}`,
+      { headers: await getFirebaseAuthHeaders() }
     );
     if (!res.ok) return null;
     return await res.json();
@@ -357,7 +358,7 @@ export async function syncLeaderboardWithServer(params: {
     const weekKey = getIsoWeekKey(params.todayDateKey);
     const res = await fetch('/api/leaderboard/sync', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(await getFirebaseAuthHeaders()) },
       body: JSON.stringify({ ...params, weekKey }),
     });
     if (!res.ok) return null;

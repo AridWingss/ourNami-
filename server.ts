@@ -1,5 +1,6 @@
 import express from 'express';
 import crypto from 'crypto';
+import { createRemoteJWKSet, jwtVerify } from 'jose';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -177,16 +178,86 @@ async function startServer() {
     'needs_revision',
   ]);
 
-  function requireBearerAuth(
+  const FIREBASE_PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'nice-vortex-wbcxw';
+  const firebaseJwks = createRemoteJWKSet(
+    new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com')
+  );
+
+  type AuthenticatedRequest = express.Request & {
+    firebaseUser?: { uid: string; email?: string; emailVerified: boolean };
+  };
+
+  async function authenticateFirebaseUser(
     req: express.Request,
-    res: express.Response
-  ): boolean {
+    res: express.Response,
+    next: express.NextFunction
+  ): Promise<void> {
     const authHeader = req.headers.authorization || '';
-    if (!authHeader.startsWith('Bearer ') || authHeader.slice(7).trim().length < 20) {
-      res.status(401).json({ error: 'Authentication required for this action.' });
-      return false;
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    if (!token) {
+      res.status(401).json({ error: 'A valid Firebase sign-in is required.' });
+      return;
     }
-    return true;
+
+    try {
+      const { payload } = await jwtVerify(token, firebaseJwks, {
+        issuer: `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`,
+        audience: FIREBASE_PROJECT_ID,
+        algorithms: ['RS256'],
+      });
+      if (
+        typeof payload.sub !== 'string' ||
+        !payload.sub ||
+        payload.email_verified !== true
+      ) {
+        res.status(403).json({ error: 'A verified account is required.' });
+        return;
+      }
+      (req as AuthenticatedRequest).firebaseUser = {
+        uid: payload.sub,
+        email: typeof payload.email === 'string' ? payload.email : undefined,
+        emailVerified: true,
+      };
+      next();
+    } catch {
+      res.status(401).json({ error: 'Invalid or expired sign-in token.' });
+    }
+  }
+
+  function getAuthenticatedUserId(
+    req: express.Request,
+    res: express.Response,
+    requestedUserId?: unknown
+  ): string | null {
+    const uid = (req as AuthenticatedRequest).firebaseUser?.uid;
+    if (!uid) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return null;
+    }
+    if (
+      requestedUserId !== undefined &&
+      requestedUserId !== null &&
+      requestedUserId !== '' &&
+      requestedUserId !== uid
+    ) {
+      res.status(403).json({ error: 'You cannot access another learner account.' });
+      return null;
+    }
+    return uid;
+  }
+
+  function requireNamiAdmin(
+    req: express.Request,
+    res: express.Response,
+    next: express.NextFunction
+  ): void {
+    const configuredAdminUid = process.env.NAMI_ADMIN_UID?.trim();
+    const uid = (req as AuthenticatedRequest).firebaseUser?.uid;
+    if (!configuredAdminUid || !uid || uid !== configuredAdminUid) {
+      res.status(403).json({ error: 'NAMI administrator access is not configured for this account.' });
+      return;
+    }
+    next();
   }
 
   // ==================== SERVER-SIDE GAMIFICATION, ENTITLEMENTS & AI QUOTA STORES ====================
@@ -217,12 +288,6 @@ async function startServer() {
   const serverSubscriptions = new Map<string, SubscriptionState>();
   const serverAiLedgers = new Map<string, AiUsageLedger>();
   const serverLeaderboardByWeek = new Map<string, Map<string, LeaderboardEntry>>();
-
-  function normalizeUserId(raw: unknown): string {
-    if (typeof raw !== 'string') return 'guest';
-    const cleaned = raw.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 128);
-    return cleaned || 'guest';
-  }
 
   function getOrCreateServerSubscription(userId: string): SubscriptionState {
     const existing = serverSubscriptions.get(userId);
@@ -310,7 +375,7 @@ async function startServer() {
     return seeded;
   }
 
-  app.post('/api/nami/turn', async (req, res) => {
+  app.post('/api/nami/turn', authenticateFirebaseUser, async (req, res) => {
     const body = req.body as TurnRequestPayload & { userId?: string };
     if (
       !body ||
@@ -333,7 +398,8 @@ async function startServer() {
     }
 
     // Server-side AI usage quota enforcement (preserves non-AI deterministic learning if exhausted)
-    const userId = normalizeUserId(body.userId);
+    const userId = getAuthenticatedUserId(req, res, body.userId);
+    if (!userId) return;
     const dayKey = getLocalDateKey(new Date());
     const sub = getOrCreateServerSubscription(userId);
     const ledger = getOrCreateServerAiLedger(userId, dayKey);
@@ -456,6 +522,7 @@ CRITICAL RULES:
   app.post(
     '/api/nami/transcribe',
     express.json({ limit: '12mb' }),
+    authenticateFirebaseUser,
     async (req, res) => {
     const { base64Audio, mimeType, targetLanguageName, expectedHint } =
       req.body || {};
@@ -657,7 +724,7 @@ CRITICAL RULES:
     });
   });
 
-  app.get('/api/nami/pipeline/repository', (_req, res) => {
+  app.get('/api/nami/pipeline/repository', authenticateFirebaseUser, requireNamiAdmin, (_req, res) => {
     const allLessons = Array.from(contentRepository.values());
     const approvedLessons = allLessons.filter((l) => l.status === 'approved');
     const unapprovedLessons = allLessons.filter((l) => l.status !== 'approved');
@@ -670,8 +737,7 @@ CRITICAL RULES:
     });
   });
 
-  app.post('/api/nami/pipeline/generate-lesson', async (req, res) => {
-    if (!requireBearerAuth(req, res)) return;
+  app.post('/api/nami/pipeline/generate-lesson', authenticateFirebaseUser, requireNamiAdmin, async (req, res) => {
     const {
       topicId,
       title,
@@ -779,8 +845,7 @@ CRITICAL RULES:
     });
   });
 
-  app.post('/api/nami/pipeline/update-status', (req, res) => {
-    if (!requireBearerAuth(req, res)) return;
+  app.post('/api/nami/pipeline/update-status', authenticateFirebaseUser, requireNamiAdmin, (req, res) => {
     const { lessonId, nextStatus } = (req.body || {}) as {
       lessonId?: string;
       nextStatus?: ContentWorkflowStatus;
@@ -843,7 +908,7 @@ CRITICAL RULES:
   // =========================================================================
   // SENTENCE FORMATION — Validated Contextual Vocabulary Discovery (Gemini)
   // =========================================================================
-  app.post('/api/nami/sentence-formation/generate', async (req, res) => {
+  app.post('/api/nami/sentence-formation/generate', authenticateFirebaseUser, async (req, res) => {
     const body = (req.body || {}) as {
       knownWords?: string[];
       knownGrammarIds?: string[];
@@ -1105,7 +1170,7 @@ STRICT RULES:
     });
   });
 
-  app.post('/api/nami/sentence-formation/evaluate-original', async (req, res) => {
+  app.post('/api/nami/sentence-formation/evaluate-original', authenticateFirebaseUser, async (req, res) => {
     const body = (req.body || {}) as {
       learnerInput?: string;
       targetJapanese?: string;
@@ -1215,7 +1280,7 @@ Rules:
   // =========================================================================
   // ADAPTIVE LEARNING INTELLIGENCE — Structured AI Japanese Evaluator
   // =========================================================================
-  app.post('/api/nami/evaluate-language', async (req, res) => {
+  app.post('/api/nami/evaluate-language', authenticateFirebaseUser, async (req, res) => {
     const body = (req.body || {}) as {
       learnerResponse?: string;
       expectedResponse?: string;
@@ -1533,13 +1598,14 @@ Return strict JSON matching the schema:
   const VALID_QUALITIES = new Set(['incomplete', 'weak', 'satisfactory', 'strong', 'excellent']);
   const VALID_DIFFICULTIES = new Set(['easy', 'normal', 'challenging', 'advanced']);
 
-  app.post('/api/gamification/xp', (req, res) => {
+  app.post('/api/gamification/xp', authenticateFirebaseUser, (req, res) => {
     const { userId: rawUid, input, localDateKey } = (req.body || {}) as {
       userId?: string;
       input?: XpCalculationInput;
       localDateKey?: string;
     };
-    const userId = normalizeUserId(rawUid);
+    const userId = getAuthenticatedUserId(req, res, rawUid);
+    if (!userId) return;
     if (
       !input ||
       !VALID_XP_ACTIVITIES.has(input.activityType) ||
@@ -1601,8 +1667,9 @@ Return strict JSON matching the schema:
     });
   });
 
-  app.get('/api/subscription/entitlements', (req, res) => {
-    const userId = normalizeUserId(req.query.userId);
+  app.get('/api/subscription/entitlements', authenticateFirebaseUser, (req, res) => {
+    const userId = getAuthenticatedUserId(req, res, req.query.userId);
+    if (!userId) return;
     const subscription = getOrCreateServerSubscription(userId);
     const effectiveTier = resolveEffectiveTier(subscription);
     const plan = SUBSCRIPTION_PLANS[effectiveTier];
@@ -1619,13 +1686,14 @@ Return strict JSON matching the schema:
     });
   });
 
-  app.post('/api/subscription/lifecycle', (req, res) => {
+  app.post('/api/subscription/lifecycle', authenticateFirebaseUser, (req, res) => {
     const { userId: rawUid, action, currentSubscription } = (req.body || {}) as {
       userId?: string;
       action?: SubscriptionLifecycleAction;
       currentSubscription?: SubscriptionState;
     };
-    const userId = normalizeUserId(rawUid);
+    const userId = getAuthenticatedUserId(req, res, rawUid);
+    if (!userId) return;
     if (!action || typeof action.type !== 'string') {
       res.status(400).json({ error: 'Valid subscription lifecycle action required.' });
       return;
@@ -1657,8 +1725,9 @@ Return strict JSON matching the schema:
     });
   });
 
-  app.get('/api/ai-usage/status', (req, res) => {
-    const userId = normalizeUserId(req.query.userId);
+  app.get('/api/ai-usage/status', authenticateFirebaseUser, (req, res) => {
+    const userId = getAuthenticatedUserId(req, res, req.query.userId);
+    if (!userId) return;
     const dayKey =
       typeof req.query.dayKey === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(req.query.dayKey)
         ? req.query.dayKey
@@ -1680,7 +1749,7 @@ Return strict JSON matching the schema:
     });
   });
 
-  app.post('/api/ai-usage/check-and-record', (req, res) => {
+  app.post('/api/ai-usage/check-and-record', authenticateFirebaseUser, (req, res) => {
     const { userId: rawUid, kind, amount, dayKey: rawDayKey, record } = (req.body || {}) as {
       userId?: string;
       kind?: AiUsageKind;
@@ -1688,7 +1757,8 @@ Return strict JSON matching the schema:
       dayKey?: string;
       record?: boolean;
     };
-    const userId = normalizeUserId(rawUid);
+    const userId = getAuthenticatedUserId(req, res, rawUid);
+    if (!userId) return;
     if (
       kind !== 'text_interaction' &&
       kind !== 'voice_interaction' &&
@@ -1729,7 +1799,7 @@ Return strict JSON matching the schema:
     });
   });
 
-  app.post('/api/leaderboard/sync', (req, res) => {
+  app.post('/api/leaderboard/sync', authenticateFirebaseUser, (req, res) => {
     const {
       userId: rawUid,
       displayName,
@@ -1754,7 +1824,8 @@ Return strict JSON matching the schema:
       viewMode?: LeaderboardViewMode;
     };
 
-    const userId = normalizeUserId(rawUid);
+    const userId = getAuthenticatedUserId(req, res, rawUid);
+    if (!userId) return;
     const weekKey =
       typeof rawWeekKey === 'string' && /^\d{4}-W\d{2}$/.test(rawWeekKey)
         ? rawWeekKey
@@ -1824,8 +1895,9 @@ Return strict JSON matching the schema:
     res.json({ weekKey, entries });
   });
 
-  app.get('/api/leaderboard', (req, res) => {
-    const userId = normalizeUserId(req.query.userId);
+  app.get('/api/leaderboard', authenticateFirebaseUser, (req, res) => {
+    const userId = getAuthenticatedUserId(req, res, req.query.userId);
+    if (!userId) return;
     const weekKey =
       typeof req.query.weekKey === 'string' && /^\d{4}-W\d{2}$/.test(req.query.weekKey)
         ? req.query.weekKey

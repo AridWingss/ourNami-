@@ -1,3 +1,4 @@
+import { getFirebaseAuthHeaders } from '../firebase';
 import { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Volume2,
@@ -1273,7 +1274,7 @@ export function SessionStudioView({
               const timer = window.setTimeout(() => controller.abort(), 1200);
               const res = await fetch('/api/nami/transcribe', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', ...(await getFirebaseAuthHeaders()) },
                 body: JSON.stringify({
                   base64Audio: captured.base64Audio,
                   mimeType: captured.mimeType,

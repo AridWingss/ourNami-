@@ -1,3 +1,4 @@
+import { getFirebaseAuthHeaders } from '../firebase';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { JapaneseUnit } from '../data/languageCatalog';
 import { LearnerProfile } from '../types/nami';
@@ -670,7 +671,7 @@ export const SentenceDrillsStudio: React.FC<SentenceDrillsStudioProps> = ({
     try {
       const response = await fetch('/api/nami/evaluate-language', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(await getFirebaseAuthHeaders()) },
         body: JSON.stringify({
           learnerResponse: trimmed,
           expectedResponse: sampleModelJp,
@@ -819,7 +820,7 @@ export const SentenceDrillsStudio: React.FC<SentenceDrillsStudioProps> = ({
     try {
       const response = await fetch('/api/nami/sentence-formation/generate', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(await getFirebaseAuthHeaders()) },
         body: JSON.stringify({
           knownWords: Array.from(snapshot.knownWords),
           knownGrammarIds: Array.from(snapshot.knownGrammarIds),
